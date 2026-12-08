@@ -1,0 +1,44 @@
+# Сборка .ipa без подписи: подписывает потом Sideloadly своим Apple ID.
+name: Сборка IPA
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Инструменты
+        run: brew install xcodegen ldid
+
+      - name: Проект Xcode
+        run: xcodegen generate
+
+      - name: Сборка
+        run: |
+          xcodebuild -project Zayn.xcodeproj -target Zayn \
+            -configuration Release -sdk iphoneos \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            SYMROOT="$PWD/build" -quiet build
+
+      - name: Упаковка
+        run: |
+          APP=build/Release-iphoneos/Zayn.app
+          mkdir -p out Payload
+          cp -R "$APP" Payload/
+          # Без прав: на случай, если Sideloadly не даст общую группу виджетам.
+          zip -qry out/Zayn-simple.ipa Payload
+          # С правом на общую группу: виджеты видят последний ответ и заметки.
+          ldid -SZaynWidgets/ZaynWidgets.entitlements Payload/Zayn.app/PlugIns/ZaynWidgets.appex/ZaynWidgets
+          ldid -SZayn/Zayn.entitlements Payload/Zayn.app/Zayn
+          zip -qry out/Zayn.ipa Payload
+          ls -la out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Zayn-ipa
+          path: out/*.ipa

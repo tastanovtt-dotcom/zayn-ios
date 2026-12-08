@@ -1,0 +1,64 @@
+# Проект Xcode собирается из этого файла (XcodeGen) — в облаке GitHub Actions,
+# поэтому Mac не нужен. Сам Zayn.xcodeproj в репозиторий не кладём.
+name: Zayn
+options:
+  bundleIdPrefix: app.zayn.notch
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Manual
+    DEVELOPMENT_TEAM: ""
+    TARGETED_DEVICE_FAMILY: "1"
+targets:
+  Zayn:
+    type: application
+    platform: iOS
+    sources: [Zayn, Shared]
+    info:
+      path: Zayn/Info.plist
+      properties:
+        CFBundleDisplayName: Zayn
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSSupportsLiveActivities: true
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        ITSAppUsesNonExemptEncryption: false
+        CFBundleURLTypes:
+          - CFBundleURLName: app.zayn.notch.ios
+            CFBundleURLSchemes: [zayn]
+    entitlements:
+      path: Zayn/Zayn.entitlements
+      properties:
+        com.apple.security.application-groups: [group.app.zayn.notch]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.zayn.notch.ios
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    dependencies:
+      - target: ZaynWidgets
+
+  ZaynWidgets:
+    type: app-extension
+    platform: iOS
+    sources: [ZaynWidgets, Shared]
+    info:
+      path: ZaynWidgets/Info.plist
+      properties:
+        CFBundleDisplayName: Zayn
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: ZaynWidgets/ZaynWidgets.entitlements
+      properties:
+        com.apple.security.application-groups: [group.app.zayn.notch]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.zayn.notch.ios.widgets

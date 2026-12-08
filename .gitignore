@@ -1,0 +1,9 @@
+# Всё это генерирует XcodeGen или сборка.
+Zayn.xcodeproj/
+build/
+out/
+Payload/
+Zayn/Info.plist
+ZaynWidgets/Info.plist
+*.entitlements
+.DS_Store
