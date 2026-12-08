@@ -135,8 +135,16 @@ struct ChatScreen: View {
     }
 
     private func scrollDown(_ proxy: ScrollViewProxy, animated: Bool = true) {
-        let target: AnyHashable? = chat.busy ? "busy" : chat.error != nil ? "error" : chat.messages.last?.id
-        guard let target else { return }
+        let target: AnyHashable
+        if chat.busy {
+            target = "busy"
+        } else if chat.error != nil {
+            target = "error"
+        } else if let id = chat.messages.last?.id {
+            target = id
+        } else {
+            return
+        }
         if animated {
             withAnimation(.easeOut(duration: 0.25)) { proxy.scrollTo(target, anchor: .bottom) }
         } else {
